@@ -1,61 +1,46 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GLITCH</title>
-    <style>
-        body { background: #000; color: #0f0; font-family: monospace; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; justify-content: center; align-items: center; }
-        #start-screen { text-align: center; }
-        .glitch-text { font-size: 3rem; font-weight: bold; animation: shake 0.5s infinite; }
-        @keyframes shake { 0% { transform: translate(0,0); } 20% { transform: translate(-2px,2px); } 40% { transform: translate(-2px,-2px); } 60% { transform: translate(2px,2px); } 80% { transform: translate(2px,-2px); } 100% { transform: translate(0,0); } }
-        button { background: transparent; border: 1px solid #0f0; color: #0f0; padding: 15px 30px; font-size: 1.2rem; cursor: pointer; margin-top: 20px; }
-        #game-screen { display: none; width: 100%; height: 100%; padding: 20px; flex-direction: column; }
-        input { background: transparent; border: none; border-bottom: 1px solid #0f0; color: #0f0; width: 100%; outline: none; font-size: 1.5rem; }
-    </style>
-</head>
-<body>
+<script>
+    let tx = 0, ty = 0;
 
-    <div id="start-screen">
-        <div class="glitch-text">GLITCH</div>
-        <button onclick="startGame()">SISTEME SIZ</button>
-    </div>
+    function startGame() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'flex';
+        document.getElementById('ans').focus();
+    }
 
-    <div id="game-screen">
-        <div id="log">SISTEM AKTIF...<br>LEVEL 1: X+Y TOPLAMINI BUL.<br>-----------------</div>
-        <br>
-        <span>> </span><input type="number" id="ans">
-    </div>
+    // Dokunma (Mobil) ve Tıklama (PC) için düzeltildi
+    function handleInteraction(x, y) {
+        tx = Math.floor(x);
+        ty = Math.floor(y);
+        // Oyuncuya geri bildirim veriyoruz:
+        document.getElementById('log').innerHTML += `<br><span style="color:#555">>> Sinyal yakalandı: (X+Y kaydedildi)</span>`;
+        // Otomatik kaydır
+        const logDiv = document.getElementById('game-screen');
+        logDiv.scrollTop = logDiv.scrollHeight;
+    }
 
-    <script>
-        let tx = 0, ty = 0;
+    // Mobilde dokunma
+    document.addEventListener('touchstart', (e) => {
+        handleInteraction(e.touches[0].clientX, e.touches[0].clientY);
+    });
 
-        function startGame() {
-            // Giriş ekranını gizle, oyun ekranını aç
-            document.getElementById('start-screen').style.display = 'none';
-            document.getElementById('game-screen').style.display = 'flex';
-            document.getElementById('ans').focus();
-        }
+    // Bilgisayarda tıklama (test etmen için)
+    document.addEventListener('mousedown', (e) => {
+        handleInteraction(e.clientX, e.clientY);
+    });
 
-        // Dokunma takibi
-        document.addEventListener('touchstart', (e) => {
-            tx = Math.floor(e.touches[0].clientX);
-            ty = Math.floor(e.touches[0].clientY);
-        });
+    document.getElementById('ans').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            let userVal = parseInt(e.target.value);
+            let correctVal = tx + ty;
 
-        document.getElementById('ans').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                let userVal = parseInt(e.target.value);
-                let correctVal = tx + ty;
-
-                if (userVal === correctVal) {
-                    document.getElementById('log').innerHTML += `<br><span style="color:white">DOGRU! LEVEL 2 YUKLENIYOR...</span>`;
-                } else {
-                    document.getElementById('log').innerHTML += `<br>HATALI: ${userVal}. (Ipucu: Ekrana dokun!)`;
-                }
-                e.target.value = '';
+            if (userVal === correctVal) {
+                document.getElementById('log').innerHTML += `<br><span style="color:white; background: green;"> [ERİŞİM ONAYLANDI] </span><br>LEVEL 2 YÜKLENİYOR...`;
+            } else {
+                document.getElementById('log').innerHTML += `<br><span style="color:red">HATALI KOD: ${userVal}</span><br>İpucu: Dokunduğun yerin toplamı ${correctVal > userVal ? 'daha büyük' : 'daha küçük'} olmalı.`;
             }
-        });
-    </script>
-</body>
-</html>
+            e.target.value = '';
+            const logDiv = document.getElementById('game-screen');
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+    });
+</script>
