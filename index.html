@@ -5,74 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>GLITCH</title>
     <style>
-        body {
-            background-color: #050505;
-            color: #00ff00;
-            font-family: 'Courier New', monospace;
-            margin: 0;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-
-        /* Glitch Efekti */
-        .glitch {
-            font-size: 3rem;
-            font-weight: bold;
-            position: relative;
-            text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75),
-                         -0.025em -0.05em 0 rgba(0, 255, 0, 0.75),
-                         0.025em 0.05em 0 rgba(0, 0, 255, 0.75);
-            animation: glitch 500ms infinite;
-        }
-
-        @keyframes glitch {
-            0% { text-shadow: 0.05em 0 0 rgba(255,0,0,.75), -0.05em -0.025em 0 rgba(0,255,0,.75), -0.025em 0.05em 0 rgba(0,0,255,.75); }
-            14% { text-shadow: 0.05em 0 0 rgba(255,0,0,.75), -0.05em -0.025em 0 rgba(0,255,0,.75), -0.025em 0.05em 0 rgba(0,0,255,.75); }
-            15% { text-shadow: -0.05em -0.025em 0 rgba(255,0,0,.75), 0.025em 0.025em 0 rgba(0,255,0,.75), -0.05em -0.05em 0 rgba(0,0,255,.75); }
-            49% { text-shadow: -0.05em -0.025em 0 rgba(255,0,0,.75), 0.025em 0.025em 0 rgba(0,255,0,.75), -0.05em -0.05em 0 rgba(0,0,255,.75); }
-            50% { text-shadow: 0.025em 0.05em 0 rgba(255,0,0,.75), 0.05em 0 0 rgba(0,255,0,.75), 0 -0.05em 0 rgba(0,0,255,.75); }
-            99% { text-shadow: 0.025em 0.05em 0 rgba(255,0,0,.75), 0.05em 0 0 rgba(0,255,0,.75), 0 -0.05em 0 rgba(0,0,255,.75); }
-            100% { text-shadow: -0.025em 0 0 rgba(255,0,0,.75), -0.025em -0.025em 0 rgba(0,255,0,.75), -0.025em -0.05em 0 rgba(0,0,255,.75); }
-        }
-
-        #start-btn {
-            margin-top: 50px;
-            padding: 10px 20px;
-            border: 1px solid #00ff00;
-            background: transparent;
-            color: #00ff00;
-            cursor: pointer;
-            font-family: inherit;
-            transition: 0.3s;
-        }
-
-        #start-btn:hover {
-            background: #00ff00;
-            color: #000;
-        }
-
-        .loading-text { font-size: 0.8rem; margin-top: 20px; color: #004400; }
+        body { background: #000; color: #0f0; font-family: monospace; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; justify-content: center; align-items: center; }
+        #start-screen { text-align: center; }
+        .glitch-text { font-size: 3rem; font-weight: bold; animation: shake 0.5s infinite; }
+        @keyframes shake { 0% { transform: translate(0,0); } 20% { transform: translate(-2px,2px); } 40% { transform: translate(-2px,-2px); } 60% { transform: translate(2px,2px); } 80% { transform: translate(2px,-2px); } 100% { transform: translate(0,0); } }
+        button { background: transparent; border: 1px solid #0f0; color: #0f0; padding: 15px 30px; font-size: 1.2rem; cursor: pointer; margin-top: 20px; }
+        #game-screen { display: none; width: 100%; height: 100%; padding: 20px; flex-direction: column; }
+        input { background: transparent; border: none; border-bottom: 1px solid #0f0; color: #0f0; width: 100%; outline: none; font-size: 1.5rem; }
     </style>
 </head>
 <body>
 
-    <div class="glitch">GLITCH</div>
-    <div class="loading-text" id="status">Sistem dosyaları bozuldu...</div>
-    
-    <button id="start-btn" onclick="startGame()">SISTEME SIZ</button>
+    <div id="start-screen">
+        <div class="glitch-text">GLITCH</div>
+        <button onclick="startGame()">SISTEME SIZ</button>
+    </div>
+
+    <div id="game-screen">
+        <div id="log">SISTEM AKTIF...<br>LEVEL 1: X+Y TOPLAMINI BUL.<br>-----------------</div>
+        <br>
+        <span>> </span><input type="number" id="ans">
+    </div>
 
     <script>
+        let tx = 0, ty = 0;
+
         function startGame() {
-            document.getElementById('status').innerText = "Zihin taraması yapılıyor...";
-            setTimeout(() => {
-                alert("Uyarı: Bu sistemden çıkış yok. İlk kural: Her şey göründüğü gibi değildir.");
-                // Burada bir sonraki seviyenin sayfasına (level1.html) yönlendirebiliriz
-            }, 1000);
+            // Giriş ekranını gizle, oyun ekranını aç
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            document.getElementById('ans').focus();
         }
+
+        // Dokunma takibi
+        document.addEventListener('touchstart', (e) => {
+            tx = Math.floor(e.touches[0].clientX);
+            ty = Math.floor(e.touches[0].clientY);
+        });
+
+        document.getElementById('ans').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                let userVal = parseInt(e.target.value);
+                let correctVal = tx + ty;
+
+                if (userVal === correctVal) {
+                    document.getElementById('log').innerHTML += `<br><span style="color:white">DOGRU! LEVEL 2 YUKLENIYOR...</span>`;
+                } else {
+                    document.getElementById('log').innerHTML += `<br>HATALI: ${userVal}. (Ipucu: Ekrana dokun!)`;
+                }
+                e.target.value = '';
+            }
+        });
     </script>
 </body>
 </html>
